@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Joke API</title>
+    <style>
+      html {
+        min-height: 100%;
+        background-color: #ccccff;
+      }
+
+      body {
+        max-width: 640px;
+        margin: 4rem auto;
+        padding: 0 1rem;
+        background-color: #ccccff;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+
+      button {
+        padding: 0.65rem 1rem;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      #joke {
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Joke API</h1>
+      <p>Click the button to get a random joke.</p>
+      <button id="get-joke" type="button">Get Joke</button>
+      <section id="joke" aria-live="polite"></section>
+    </main>
+    <script>
+      const button = document.querySelector("#get-joke");
+      const output = document.querySelector("#joke");
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        output.textContent = "Loading...";
+
+        try {
+          const response = await fetch("/api/v1/random-joke");
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+
+          const joke = await response.json();
+          output.replaceChildren();
+
+          const setup = document.createElement("p");
+          setup.textContent = joke.joke;
+          const punchline = document.createElement("p");
+          punchline.textContent = joke.punchline;
+          output.append(setup, punchline);
+        } catch (error) {
+          output.textContent = "Sorry, we couldn't load a joke. Please try again.";
+          console.error(error);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
